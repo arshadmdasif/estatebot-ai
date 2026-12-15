@@ -1,68 +1,148 @@
-# EstateBot AI — Full-Stack AI Real Estate Assistant & Lead Qualification SaaS
+# EstateBot AI 🏡
 
-EstateBot AI is a commercial-grade, full-stack SaaS platform built for real estate agencies to automate buyer support, recommend live inventory from PostgreSQL, answer agency policy/financing questions via a `pgvector` RAG pipeline, and qualify incoming leads with transparent rule-based scoring.
+### AI-Powered Real Estate Assistant & Lead Qualification Platform
 
----
+EstateBot AI is a full-stack AI-powered real estate assistant designed to help property agencies automate buyer enquiries, search property listings, answer questions from agency knowledge documents, and capture and qualify potential leads.
 
-## Key Capabilities
+The platform combines **FastAPI, React, PostgreSQL, pgvector, and Groq LLMs** to deliver a conversational property-search experience with an integrated lead management dashboard.
 
-- **AI Property Assistant (`Groq` + `PostgreSQL` + `pgvector` RAG)**:
-  - Answers buyer questions in natural language using Groq LLM inference (`llama-3.3-70b-versatile` configurable via `.env`).
-  - Retrieves real property records directly from PostgreSQL (never fabricates prices or availability).
-  - Retrieves relevant excerpts from uploaded PDF/TXT agency documents via local Sentence Transformer embeddings (`all-MiniLM-L6-v2`, 384 dims) and `pgvector` cosine similarity, displaying real document citations.
-  - Displays a clear configuration notice if `GROQ_API_KEY` is missing rather than faking AI completions.
-- **Transparent Rule-Based Lead Qualification**:
-  - Evaluates leads on a 0–100 scale across **Contactability** (25 pts), **Requirement Clarity** (35 pts), **Budget Readiness** (25 pts), and **Purchase Intent Signals** (15 pts).
-  - Classifies leads as **HOT** (`>= 70`), **WARM** (`40–69`), or **COLD** (`< 40`) with a per-rule breakdown inspectable in the admin dashboard.
-- **Admin SaaS Console (JWT Protected)**:
-  - Dashboard Overview with KPIs, qualification bar chart, recent enquiries, and activity feed.
-  - Properties CRUD with search, filtering, and 9 clearly labelled `[DEMO]` listings.
-  - Leads CRM with filtering, pipeline stage updates, and score breakdowns.
-  - Knowledge Base manager for uploading PDF/TXT files, inspecting chunks, testing vector search, re-indexing, and deletion.
-  - Conversation History viewer across web chat and widget sessions.
-  - Settings & Embed diagnostics page.
-- **Embeddable Website Chat Widget**:
-  - Floating chat button + expandable window + in-chat tour/enquiry capture + standalone `/widget.js` embed script.
+> **Portfolio Project:** This repository contains a working demonstration with sample properties and sample agency knowledge documents. It is not a live real estate agency or production deployment.
 
 ---
 
-## Technology Stack
+## ✨ Key Features
 
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons, React Router
-- **Backend**: Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic
-- **Database**: PostgreSQL 16 + `pgvector` (HNSW cosine similarity index)
-- **AI / Embeddings**: Groq SDK + `sentence-transformers` (`all-MiniLM-L6-v2`) + `pypdf`
-- **Infrastructure**: Docker Compose + `.env` configuration
+### 🤖 AI Property Assistant
+- Natural-language conversations powered by Groq.
+- Searches verified property records stored in PostgreSQL.
+- Answers property questions using actual database information.
+- Avoids inventing property prices, availability, and specifications.
+- Provides clear responses when matching properties are unavailable.
+
+### 📚 Retrieval-Augmented Generation (RAG)
+- Upload agency knowledge documents in PDF and TXT formats.
+- Extract and split documents into searchable chunks.
+- Generate embeddings using Sentence Transformers.
+- Store and retrieve vectors using PostgreSQL and pgvector.
+- Answer agency-specific questions using retrieved document context.
+- Display relevant source citations.
+
+### 🎯 Lead Capture & Qualification
+- Capture buyer enquiries through a dedicated form.
+- Collect contact details, budget, preferred location, property type, and requirements.
+- Automatically calculate a lead score from 0–100.
+- Classify leads into three categories:
+
+| Classification | Score |
+|---|---:|
+| 🔥 HOT | 70–100 |
+| 🟡 WARM | 40–69 |
+| ❄️ COLD | 0–39 |
+
+Lead scoring uses transparent rules based on contactability, requirement clarity, budget readiness, and purchase intent.
+
+### 📊 Admin Dashboard
+- Dashboard overview and key metrics.
+- Property management (CRUD).
+- Lead CRM and qualification score breakdown.
+- Lead pipeline management.
+- Knowledge base document management.
+- Conversation history.
+- Settings and chat widget diagnostics.
+- JWT-protected admin access.
+
+### 💬 Embeddable Website Chat Widget
+- Floating chat interface for websites.
+- Expandable conversational window.
+- Property enquiry and lead capture form.
+- Standalone widget script for website integration.
 
 ---
 
-## Project Structure
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS |
+| Backend | Python 3.11+, FastAPI, Pydantic v2 |
+| ORM & Migrations | SQLAlchemy 2.0, Alembic |
+| Database | PostgreSQL 16, pgvector |
+| LLM | Groq API |
+| Embeddings | Sentence Transformers, all-MiniLM-L6-v2 |
+| Document Processing | pypdf |
+| Authentication | JWT |
+| Infrastructure | Docker Compose |
+
+---
+
+## 🏗️ Architecture
+
+```text
+              USER / WEBSITE VISITOR
+                       |
+                       v
+             React Frontend / Chat Widget
+                       |
+                       v
+                FastAPI Backend
+                       |
+          +------------+------------+
+          |            |            |
+          v            v            v
+     Property       RAG Engine    Lead Service
+      Search            |            |
+          |             v            v
+          |         Embeddings    Lead Scoring
+          |             |
+          v             v            |
+       PostgreSQL + pgvector <--------+
+          |
+          v
+       Groq LLM
+          |
+          v
+   Context-Aware AI Response
+```
+
+**Core workflow:**
+
+1. A visitor sends a property-related question.
+2. FastAPI processes the request.
+3. Property searches retrieve matching database records.
+4. Knowledge-related questions use the RAG retrieval pipeline.
+5. Relevant context is passed to Groq for response generation.
+6. Visitors can submit an enquiry through the lead capture form.
+7. The backend calculates a qualification score.
+8. Admins manage leads, properties, documents, and conversations through the dashboard.
+
+---
+
+## 📂 Project Structure
 
 ```text
 estatebot_ai/
+│
 ├── backend/
 │   ├── alembic/
-│   │   ├── versions/0001_initial_schema.py
-│   │   └── env.py
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── deps.py
-│   │   │   └── routes/ (auth, chat, dashboard, health, knowledge, leads, properties, settings)
-│   │   ├── core/ (config, logging, security)
-│   │   ├── db/ (base, session)
-│   │   ├── models/ (admin, conversation, knowledge, lead, property)
-│   │   ├── rag/ (chunker, embeddings, extractor, retriever)
+│   │   │   └── routes/
+│   │   ├── core/
+│   │   ├── db/
+│   │   ├── models/
+│   │   ├── rag/
 │   │   ├── schemas/
-│   │   ├── services/ (auth, chat, dashboard, groq_client, knowledge, lead, lead_scoring, property)
-│   │   ├── utils/ (seed.py + demo_docs/)
+│   │   ├── services/
+│   │   ├── utils/
 │   │   └── main.py
 │   ├── tests/
 │   ├── .env.example
-│   ├── alembic.ini
 │   ├── Dockerfile
 │   └── requirements.txt
+│
 ├── frontend/
-│   ├── public/widget.js
+│   ├── public/
+│   │   └── widget.js
 │   ├── src/
 │   │   ├── components/
 │   │   ├── hooks/
@@ -73,6 +153,7 @@ estatebot_ai/
 │   ├── .env.example
 │   ├── Dockerfile
 │   └── package.json
+│
 ├── docker-compose.yml
 ├── .gitignore
 └── README.md
@@ -80,129 +161,174 @@ estatebot_ai/
 
 ---
 
-## Quick Start on macOS
+## 🚀 Getting Started
 
-### Option A: Docker Compose (Recommended if Docker Desktop / OrbStack is installed)
+### Prerequisites
 
-1. Copy environment files:
-   ```bash
-   cp backend/.env.example backend/.env
-   cp frontend/.env.example frontend/.env
-   ```
-2. Edit `backend/.env` and set a strong `JWT_SECRET` and your `GROQ_API_KEY` (optional for initial boot; required for live LLM replies).
-3. Start the full stack:
-   ```bash
-   docker compose up --build
-   ```
-4. Open:
-   - Frontend: `http://localhost:5173`
-   - Backend API Docs: `http://localhost:8000/docs`
+- Python 3.11+
+- Node.js 20+
+- PostgreSQL 16
+- pgvector extension
+- Groq API key for live LLM responses
 
----
-
-### Option B: Native macOS Local Development (Homebrew PostgreSQL 16 + Python 3.11 + Node)
-
-#### 1. Start PostgreSQL 16 & Enable `pgvector`
+### 1. Clone the Repository
 
 ```bash
-brew install postgresql@16 pgvector
-brew services start postgresql@16
-
-# Create database role, databases, and vector extension
-psql -h localhost -d postgres -c "CREATE ROLE estatebot WITH LOGIN PASSWORD 'estatebot_dev_password' CREATEDB SUPERUSER;"
-createdb -h localhost -O estatebot estatebot_db
-createdb -h localhost -O estatebot estatebot_test_db
-psql -h localhost -d estatebot_db -c "CREATE EXTENSION IF NOT EXISTS vector;"
-psql -h localhost -d estatebot_test_db -c "CREATE EXTENSION IF NOT EXISTS vector;"
+git clone https://github.com/arshadmdasif/estatebot-ai.git
+cd estatebot-ai
 ```
 
-#### 2. Setup Backend (Python 3.11+)
+### 2. Backend Setup
 
 ```bash
 cd backend
-cp .env.example .env
-# Edit .env to set JWT_SECRET and GROQ_API_KEY
 
 python3.11 -m venv .venv
 source .venv/bin/activate
+
 pip install -r requirements.txt
 
-# Run Alembic database migrations
-alembic upgrade head
-
-# Initialize default admin, demo properties, demo leads, and RAG knowledge docs
-python -m app.utils.seed
-
-# Start FastAPI server
-uvicorn app.main:app --reload --port 8000
+cp .env.example .env
 ```
 
-#### 3. Setup Frontend (Node 20+)
+Configure the backend `.env` file with your own database URL, Groq API key, JWT secret, and admin credentials.
+
+### 3. Database Setup
+
+Install PostgreSQL 16 and pgvector, then create your application database and enable the vector extension.
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+Run migrations:
+
+```bash
+cd backend
+alembic upgrade head
+```
+
+Initialize sample data:
+
+```bash
+python -m app.utils.seed
+```
+
+### 4. Start Backend
+
+```bash
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Backend API documentation:
+
+http://localhost:8000/docs
+
+### 5. Frontend Setup
+
+Open a separate terminal:
 
 ```bash
 cd frontend
+
 cp .env.example .env
+
 npm install
 npm run dev
 ```
 
-Visit:
-- **Landing Page & Floating Widget**: `http://localhost:5173/`
-- **Standalone AI Chat**: `http://localhost:5173/chat`
-- **Admin Login**: `http://localhost:5173/login`
-  - Default seeded credentials (configurable via `.env`): `admin@estatebot.ai` / `EstateBotDemo2026!`
-- **Swagger API Docs**: `http://localhost:8000/docs`
+Frontend:
+
+http://localhost:5173
 
 ---
 
-## Environment Variables
+## 🖥️ Application Pages
 
-| Variable | Location | Description |
-| --- | --- | --- |
-| `DATABASE_URL` | `backend/.env` | PostgreSQL SQLAlchemy URI (e.g., `postgresql+psycopg2://estatebot:estatebot_dev_password@localhost:5432/estatebot_db`) |
-| `GROQ_API_KEY` | `backend/.env` | Groq Cloud API key for LLM inference. Leave blank to test non-LLM DB/RAG behavior with explicit config notice. |
-| `GROQ_MODEL` | `backend/.env` | Groq model name (default: `llama-3.3-70b-versatile`) |
-| `EMBEDDING_MODEL` | `backend/.env` | SentenceTransformer model (default: `all-MiniLM-L6-v2`) |
-| `JWT_SECRET` | `backend/.env` | Secret key for signing admin JWT tokens |
-| `CORS_ORIGINS` | `backend/.env` | Comma-separated frontend origins allowed by CORS |
-| `DEFAULT_ADMIN_EMAIL` | `backend/.env` | Initial admin email created by `app.utils.seed` |
-| `DEFAULT_ADMIN_PASSWORD` | `backend/.env` | Initial admin password created by `app.utils.seed` |
-| `VITE_API_BASE_URL` | `frontend/.env` | FastAPI backend URL (default: `http://localhost:8000`) |
+| Page | URL |
+|---|---|
+| Landing Page | `/` |
+| AI Chat | `/chat` |
+| Admin Login | `/login` |
+| Admin Dashboard | `/dashboard` |
+| API Documentation | `http://localhost:8000/docs` |
+
+Admin access uses the credentials configured in your backend environment and seed setup. Never use publicly shared demo credentials for a real deployment.
 
 ---
 
-## Embeddable Chat Widget Integration
+## 📸 Screenshots
 
-Add the following `<script>` snippet before `</body>` on any client website:
+Screenshots of the working application will be added here.
 
-```html
-<script src="http://localhost:5173/widget.js" data-widget-origin="http://localhost:5173" defer></script>
-```
-
-Or embed directly via iframe at `/widget`.
+| Application Area | Preview |
+|---|---|
+| Landing Page | Coming soon |
+| AI Property Search | Coming soon |
+| RAG Knowledge Assistant | Coming soon |
+| Lead Capture Form | Coming soon |
+| Lead Management Dashboard | Coming soon |
+| Lead Qualification Breakdown | Coming soon |
+| Knowledge Base Manager | Coming soon |
 
 ---
 
-## Automated Testing
+## 🧪 Testing
 
-### Backend Tests (`pytest`)
+### Backend Tests
+
 ```bash
 cd backend
 source .venv/bin/activate
-pytest -v
+pytest -q
 ```
 
-### Frontend Typecheck & Production Build
+Latest local verification: **9 tests passed**.
+
+### Frontend Production Build
+
 ```bash
 cd frontend
 npm run build
 ```
 
+Latest local verification: frontend TypeScript compilation and Vite production build successful.
+
 ---
 
-## Troubleshooting
+## 🔐 Security Notes
 
-- **`GROQ_API_KEY` missing notice in chat**: Expected behavior when no key is set. Add a valid key to `backend/.env` and restart `uvicorn`.
-- **PyTorch / NumPy warning on macOS**: `requirements.txt` pins `numpy==1.26.4` for compatibility with `torch==2.2.2` on macOS x86_64. Always install from `requirements.txt` inside a Python 3.11 virtual environment.
-- **`pgvector` extension error (`type "vector" does not exist`)**: Ensure `CREATE EXTENSION IF NOT EXISTS vector;` has been run on both `estatebot_db` and `estatebot_test_db`, and that `pgvector` is installed for your active PostgreSQL 16 binary.
-- **First-run SentenceTransformer download**: Initial seeding downloads `all-MiniLM-L6-v2` (~90 MB) from Hugging Face Hub and caches it locally in `~/.cache/huggingface/`.
+- Never commit `.env` files or API keys.
+- Keep JWT secrets private and use strong random values.
+- Do not expose admin credentials in public documentation.
+- Do not upload real customer information or confidential agency documents.
+- Configure appropriate CORS origins before deployment.
+- The included properties and agency documents are sample demonstration data.
+
+---
+
+## 🔮 Potential Future Improvements
+
+- WhatsApp integration.
+- Calendar-based property viewing appointments.
+- Email notifications and automated follow-ups.
+- Multi-agency tenant onboarding.
+- Cloud deployment and production monitoring.
+- Analytics and advanced lead conversion reporting.
+
+These are potential extensions, not claims of currently implemented functionality.
+
+---
+
+## 👨‍💻 Developer
+
+**Md Arshad**
+
+Full-Stack Developer | AI Applications | Backend Development
+
+- GitHub: [@arshadmdasif](https://github.com/arshadmdasif)
+- Project: [EstateBot AI](https://github.com/arshadmdasif/estatebot-ai)
+
+---
+
+*Built as a portfolio project to demonstrate full-stack development, AI integration, RAG pipelines, database-backed property search, and lead qualification.*

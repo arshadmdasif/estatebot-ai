@@ -158,12 +158,7 @@ class ChatService:
             db=db,
             query=payload.message,
             top_k=4,
-            min_similarity=0.22cd /Users/mdarshad/estatebot_ai
-
-git add .
-git status
-
-git commit -m "Initial commit: EstateBot AI real estate chatbot",
+            min_similarity=0.22,
             embedding_service=embedding_service,
         )
         recommended_props = PropertyService.find_matching_properties_for_query(
